@@ -223,7 +223,7 @@ class CustomLoginView(LoginView):
 # -------------------------------------------------------------------
 def inicio(request):
     publicaciones_list = Publicacion.objects.all().order_by('-fecha_creacion')[:6]
-    sliders_list = SliderItem.objects.filter(activo=True).order_by('orden')
+    sliders_list = SliderItem.objects.filter(activo=True).order_by('orden', 'id')
 
     # Filtrado dinámico: únicamente eventos activos entre hoy y los próximos 30 días
     hoy = timezone.now().date()
@@ -459,34 +459,34 @@ def admin_dashboard(request):
                 return redirect('/gestion/?tab=publicaciones')
 
         elif tipo_carga == 'slider':
-            titulo = request.POST.get('titulo')
-            subtitulo = request.POST.get('subtitulo', '')
-            texto_boton = request.POST.get('texto_boton', '')
-            enlace_boton = request.POST.get('enlace_boton', '')
+            titulo = (request.POST.get('titulo') or '').strip()
+            subtitulo = (request.POST.get('subtitulo') or '').strip()
+            enlace_boton = (request.POST.get('enlace_boton') or '').strip()
 
             try:
-                nuevo_orden = int(request.POST.get('orden', 1))
+                nuevo_orden = max(1, int(request.POST.get('orden', 1)))
             except ValueError:
                 nuevo_orden = 1
 
             imagen = request.FILES.get('imagen')
             mostrar_logo = request.POST.get('mostrar_logo') == 'on'
 
-            if titulo and imagen:
+            if imagen:
                 sliders_existentes = SliderItem.objects.filter(orden__gte=nuevo_orden).order_by('-orden')
                 for s in sliders_existentes:
                     s.orden += 1
-                    s.save()
+                    s.save(update_fields=['orden'])
 
                 SliderItem.objects.create(
                     titulo=titulo,
                     subtitulo=subtitulo,
-                    texto_boton=texto_boton,
+                    texto_boton='',
                     enlace_boton=enlace_boton,
                     orden=nuevo_orden,
                     imagen=imagen,
-                    mostrar_logo=mostrar_logo
+                    mostrar_logo=mostrar_logo,
                 )
+                SliderItem.recompactar_orden()
                 return redirect('/gestion/?tab=slider')
 
         elif tipo_carga == 'alumno':
@@ -532,7 +532,7 @@ def admin_dashboard(request):
 
     carreras_list = Carrera.objects.all().order_by('area', 'nombre')
     publicaciones_list = Publicacion.objects.all().order_by('-fecha_creacion')
-    sliders_list = SliderItem.objects.all().order_by('orden')
+    sliders_list = SliderItem.objects.all().order_by('orden', 'id')
     alumnos_list = Usuario.objects.filter(models.Q(rol='alumno') | models.Q(is_staff=False)).distinct()
     calendario_list = EventoCalendario.objects.all().order_by('fecha_inicio')
 
@@ -875,6 +875,7 @@ def eliminar_slider(request, slide_id):
     if slide.imagen and default_storage.exists(slide.imagen.name):
         default_storage.delete(slide.imagen.name)
     slide.delete()
+    SliderItem.recompactar_orden()
     return redirect('/gestion/?tab=slider')
 
 

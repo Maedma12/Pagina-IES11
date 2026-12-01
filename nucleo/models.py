@@ -101,7 +101,12 @@ class RegistroVisita(models.Model):
 
 # 5. Módulo de Gestión del Slider / Portada
 class SliderItem(models.Model):
-    titulo = models.CharField(max_length=150, verbose_name="Título del Slider")
+    titulo = models.CharField(
+        max_length=150,
+        blank=True,
+        null=True,
+        verbose_name="Título del Slider (Opcional)",
+    )
     subtitulo = models.CharField(
         max_length=250,
         blank=True,
@@ -131,8 +136,23 @@ class SliderItem(models.Model):
         verbose_name_plural = "Elementos del Slider"
         ordering = ['orden', '-fecha_creacion']
 
+    @property
+    def tiene_texto(self):
+        return bool((self.titulo or '').strip() or (self.subtitulo or '').strip())
+
+    @classmethod
+    def recompactar_orden(cls):
+        """Reenumera los elementos del slider correlativamente (1, 2, 3...) sin huecos."""
+        items = cls.objects.all().order_by('orden', 'id')
+        for idx, item in enumerate(items, start=1):
+            if item.orden != idx:
+                item.orden = idx
+                item.save(update_fields=['orden'])
+
     def __str__(self):
-        return self.titulo
+        if (self.titulo or '').strip():
+            return f"{self.orden}. {self.titulo.strip()}"
+        return f"{self.orden}. Placa sin título"
 
 
 # 6. Módulo de Calendario Académico
@@ -155,8 +175,8 @@ class EventoCalendario(models.Model):
     )
     fecha_inicio = models.DateField(verbose_name="Fecha de Inicio")
     fecha_fin = models.DateField(
-        blank=True, 
-        null=True, 
+        blank=True,
+        null=True,
         verbose_name="Fecha de Fin (Opcional)"
     )
     categoria = models.CharField(

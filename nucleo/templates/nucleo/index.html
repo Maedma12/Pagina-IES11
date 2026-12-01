@@ -13,36 +13,46 @@
         <!-- Contenedor del Slider Dinámico -->
         <div id="hero-slider" class="relative h-[380px] sm:h-[440px] md:h-[480px] w-full">
             {% for slide in sliders %}
-                <div class="slide-item absolute inset-0 w-full h-full transition-opacity duration-700 ease-in-out {% if forloop.first %}opacity-100 z-10{% else %}opacity-0 z-0{% endif %}" data-slide-index="{{ forloop.counter0 }}">
-                    <!-- Imagen de fondo del slide -->
-                    <img src="{{ slide.imagen.url }}" alt="{{ slide.titulo }}" class="w-full h-full object-cover brightness-[0.65]">
-                    
-                    <!-- Contenido Superpuesto -->
-                    <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-6 md:px-12 text-white bg-gradient-to-t from-slate-950/80 via-transparent to-slate-950/30">
+                <div class="slide-item absolute inset-0 w-full h-full transition-opacity duration-700 ease-in-out {% if forloop.first %}opacity-100 z-10 pointer-events-auto{% else %}opacity-0 z-0 pointer-events-none{% endif %}" data-slide-index="{{ forloop.counter0 }}">
+                    {% if slide.enlace_boton %}
+                        <a href="{{ slide.enlace_boton }}" target="_blank" rel="noopener noreferrer" class="block relative w-full h-full cursor-pointer">
+                    {% else %}
+                        <div class="relative w-full h-full">
+                    {% endif %}
+
+                        <!-- Imagen de fondo del slide (solo se oscurece si tiene texto encima) -->
+                        <img src="{{ slide.imagen.url }}" alt="{{ slide.titulo|default:'Banner institucional IES N°11' }}" class="w-full h-full object-cover {% if slide.titulo or slide.subtitulo %}brightness-[0.65]{% endif %}">
                         
-                        <!-- Logo flotante institucional condicional -->
-                        {% if slide.mostrar_logo %}
-                            <div class="mb-3">
-                                <img src="{% static 'nucleo/img/Logo_Ies11.svg' %}" alt="Logo IES 11" class="h-16 w-16 md:h-20 md:w-20 object-contain drop-shadow-[0_5px_10px_rgba(0,0,0,0.8)]">
+                        <!-- Contenido Superpuesto (solo si hay título, subtítulo o logo marcado) -->
+                        {% if slide.titulo or slide.subtitulo or slide.mostrar_logo %}
+                            <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-6 md:px-12 text-white {% if slide.titulo or slide.subtitulo %}bg-gradient-to-t from-slate-950/80 via-transparent to-slate-950/30{% endif %}">
+                                
+                                <!-- Logo flotante institucional condicional -->
+                                {% if slide.mostrar_logo %}
+                                    <div class="mb-3">
+                                        <img src="{% static 'nucleo/img/Logo_Ies11.svg' %}" alt="Logo IES 11" class="h-16 w-16 md:h-20 md:w-20 object-contain drop-shadow-[0_5px_10px_rgba(0,0,0,0.8)]">
+                                    </div>
+                                {% endif %}
+
+                                {% if slide.titulo %}
+                                    <h2 class="text-2xl sm:text-4xl md:text-5xl font-black tracking-tight mb-3 drop-shadow-md max-w-3xl">
+                                        {{ slide.titulo }}
+                                    </h2>
+                                {% endif %}
+
+                                {% if slide.subtitulo %}
+                                    <p class="text-sm sm:text-lg text-slate-200 max-w-2xl font-medium drop-shadow">
+                                        {{ slide.subtitulo }}
+                                    </p>
+                                {% endif %}
                             </div>
                         {% endif %}
 
-                        <h2 class="text-2xl sm:text-4xl md:text-5xl font-black tracking-tight mb-3 drop-shadow-md max-w-3xl">
-                            {{ slide.titulo }}
-                        </h2>
-                        {% if slide.subtitulo %}
-                            <p class="text-sm sm:text-lg text-slate-200 mb-6 max-w-2xl font-medium drop-shadow">
-                                {{ slide.subtitulo }}
-                            </p>
-                        {% endif %}
-                        
-                        {% if slide.texto_boton and slide.enlace_boton %}
-                            <a href="{{ slide.enlace_boton }}" target="_blank" class="inline-flex items-center space-x-2 bg-blue-600 hover:bg-blue-500 text-white font-bold px-7 py-3 rounded-xl shadow-lg shadow-blue-900/40 transition transform hover:scale-105">
-                                <span>{{ slide.texto_boton }}</span>
-                                <span>→</span>
-                            </a>
-                        {% endif %}
-                    </div>
+                    {% if slide.enlace_boton %}
+                        </a>
+                    {% else %}
+                        </div>
+                    {% endif %}
                 </div>
             {% empty %}
                 <!-- Slide Por Defecto (Fallback si aún no hay sliders en la BD) -->
@@ -62,10 +72,10 @@
 
         <!-- Botones de Control del Slider -->
         {% if sliders %}
-            <button id="prev-slide" class="absolute left-4 top-1/2 -translate-y-1/2 z-20 bg-slate-900/50 hover:bg-slate-900/80 text-white p-3 rounded-full backdrop-blur-md border border-white/20 transition">
+            <button id="prev-slide" type="button" class="absolute left-4 top-1/2 -translate-y-1/2 z-20 bg-slate-900/50 hover:bg-slate-900/80 text-white p-3 rounded-full backdrop-blur-md border border-white/20 transition">
                 ❮
             </button>
-            <button id="next-slide" class="absolute right-4 top-1/2 -translate-y-1/2 z-20 bg-slate-900/50 hover:bg-slate-900/80 text-white p-3 rounded-full backdrop-blur-md border border-white/20 transition">
+            <button id="next-slide" type="button" class="absolute right-4 top-1/2 -translate-y-1/2 z-20 bg-slate-900/50 hover:bg-slate-900/80 text-white p-3 rounded-full backdrop-blur-md border border-white/20 transition">
                 ❯
             </button>
         {% endif %}
@@ -294,19 +304,24 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function showSlide(index) {
         slides.forEach((s, i) => {
-            s.classList.toggle('opacity-100', i === index);
-            s.classList.toggle('z-10', i === index);
-            s.classList.toggle('opacity-0', i !== index);
-            s.classList.toggle('z-0', i !== index);
+            const active = i === index;
+            s.classList.toggle('opacity-100', active);
+            s.classList.toggle('z-10', active);
+            s.classList.toggle('pointer-events-auto', active);
+            s.classList.toggle('opacity-0', !active);
+            s.classList.toggle('z-0', !active);
+            s.classList.toggle('pointer-events-none', !active);
         });
     }
 
-    document.getElementById('next-slide')?.addEventListener('click', () => {
+    document.getElementById('next-slide')?.addEventListener('click', (e) => {
+        e.stopPropagation();
         current = (current + 1) % total;
         showSlide(current);
     });
 
-    document.getElementById('prev-slide')?.addEventListener('click', () => {
+    document.getElementById('prev-slide')?.addEventListener('click', (e) => {
+        e.stopPropagation();
         current = (current - 1 + total) % total;
         showSlide(current);
     });
