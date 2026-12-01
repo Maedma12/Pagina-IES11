@@ -38,144 +38,204 @@
     <!-- ==================== PESTAÑA 1: RENDIMIENTO GENERAL ==================== -->
     <div id="tab-rendimiento" class="space-y-8">
         
-        <!-- TARJETAS DE KPIs DEL CHATBOT Y SISTEMA -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            
-            <!-- Total Consultas Chatbot -->
-            <div class="bg-white border border-slate-200 shadow-xl dark:bg-gradient-to-br dark:from-[#1e293b] dark:to-[#0f172a] dark:border-blue-900/40 p-6 rounded-2xl transition-colors duration-300">
-                <p class="text-xs text-slate-500 dark:text-gray-400 uppercase font-semibold">Consultas al Chatbot</p>
-                <h3 class="text-3xl font-black text-cyan-600 dark:text-cyan-400 mt-2">{{ total_consultas_chat }}</h3>
-                <span class="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold mt-1 block">↑ Activo en Streamlit</span>
-            </div>
-
-            <!-- Respuestas por IA -->
-            <div class="bg-white border border-slate-200 shadow-xl dark:bg-gradient-to-br dark:from-[#1e293b] dark:to-[#0f172a] dark:border-blue-900/40 p-6 rounded-2xl transition-colors duration-300">
-                <p class="text-xs text-slate-500 dark:text-gray-400 uppercase font-semibold">Respuestas con IA</p>
-                <h3 class="text-3xl font-black text-blue-600 dark:text-blue-400 mt-2">{{ consultas_ia }}</h3>
-                <span class="text-[11px] text-slate-500 dark:text-gray-400 mt-1 block font-medium">{{ porcentaje_ia }}% del total</span>
-            </div>
-
-            <!-- Consultas por Botón -->
-            <div class="bg-white border border-slate-200 shadow-xl dark:bg-gradient-to-br dark:from-[#1e293b] dark:to-[#0f172a] dark:border-blue-900/40 p-6 rounded-2xl transition-colors duration-300">
-                <p class="text-xs text-slate-500 dark:text-gray-400 uppercase font-semibold">Consultas por Botón</p>
-                <h3 class="text-3xl font-black text-purple-600 dark:text-purple-400 mt-2">{{ consultas_boton }}</h3>
-                <span class="text-[11px] text-slate-500 dark:text-gray-400 mt-1 block font-medium">Interacciones del menú</span>
-            </div>
-
-            <!-- Estado Conexión -->
-            <div class="bg-white border border-slate-200 shadow-xl dark:bg-gradient-to-br dark:from-[#1e293b] dark:to-[#0f172a] dark:border-blue-900/40 p-6 rounded-2xl transition-colors duration-300">
-                <p class="text-xs text-slate-500 dark:text-gray-400 uppercase font-semibold">Estado de Conexión</p>
-                <h3 class="text-3xl font-black text-emerald-600 dark:text-emerald-400 mt-2">Óptimo</h3>
-                <span class="text-[11px] text-slate-500 dark:text-gray-400 mt-1 block font-medium font-bold">Google Sheets gspread OK</span>
-            </div>
-
-        </div>
-
-        <!-- SECCIÓN DE GRÁFICOS -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            
-            <!-- 1. Gráfico de Carreras Más Vistas (Dona) -->
-            <div class="lg:col-span-4 bg-white border border-slate-200 shadow-xl dark:bg-[#1e293b] dark:border-slate-800 p-6 rounded-2xl transition-colors duration-300">
-                <h3 class="text-base font-bold text-slate-900 dark:text-white mb-4">
-                    Carreras con Más Clics (Vistas)
+        <!-- SECCIÓN SUPERIOR: ESTADÍSTICAS DEL CHATBOT -->
+        <div class="space-y-6">
+            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
+                <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">
+                    🤖 Estadísticas del Chatbot
                 </h3>
-                <div class="relative w-full h-72 flex justify-center items-center">
-                    <canvas id="chartCarreras"></canvas>
+                <span class="text-xs text-slate-500 dark:text-gray-400">Actividad, origen, carreras y consultas</span>
+            </div>
+
+            <!-- TARJETAS DE KPIs DEL CHATBOT Y SISTEMA -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                
+                <!-- Total Consultas Chatbot -->
+                <div class="bg-white border border-slate-200 shadow-xl dark:bg-gradient-to-br dark:from-[#1e293b] dark:to-[#0f172a] dark:border-blue-900/40 p-6 rounded-2xl transition-colors duration-300">
+                    <p class="text-xs text-slate-500 dark:text-gray-400 uppercase font-semibold">Consultas al Chatbot</p>
+                    <h3 class="text-3xl font-black text-cyan-600 dark:text-cyan-400 mt-2">{{ total_consultas_chat }}</h3>
+                    <span class="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold mt-1 block">↑ Activo en Streamlit</span>
+                </div>
+
+                <!-- Respuestas por IA -->
+                <div class="bg-white border border-slate-200 shadow-xl dark:bg-gradient-to-br dark:from-[#1e293b] dark:to-[#0f172a] dark:border-blue-900/40 p-6 rounded-2xl transition-colors duration-300">
+                    <p class="text-xs text-slate-500 dark:text-gray-400 uppercase font-semibold">Respuestas con IA</p>
+                    <h3 class="text-3xl font-black text-blue-600 dark:text-blue-400 mt-2">{{ consultas_ia }}</h3>
+                    <span class="text-[11px] text-slate-500 dark:text-gray-400 mt-1 block font-medium">{{ porcentaje_ia }}% del total</span>
+                </div>
+
+                <!-- Consultas por Botón -->
+                <div class="bg-white border border-slate-200 shadow-xl dark:bg-gradient-to-br dark:from-[#1e293b] dark:to-[#0f172a] dark:border-blue-900/40 p-6 rounded-2xl transition-colors duration-300">
+                    <p class="text-xs text-slate-500 dark:text-gray-400 uppercase font-semibold">Consultas por Botón</p>
+                    <h3 class="text-3xl font-black text-purple-600 dark:text-purple-400 mt-2">{{ consultas_boton }}</h3>
+                    <span class="text-[11px] text-slate-500 dark:text-gray-400 mt-1 block font-medium">Interacciones del menú</span>
+                </div>
+
+                <!-- Estado Conexión -->
+                <div class="bg-white border border-slate-200 shadow-xl dark:bg-gradient-to-br dark:from-[#1e293b] dark:to-[#0f172a] dark:border-blue-900/40 p-6 rounded-2xl transition-colors duration-300">
+                    <p class="text-xs text-slate-500 dark:text-gray-400 uppercase font-semibold">Estado de Conexión</p>
+                    <h3 class="text-3xl font-black text-emerald-600 dark:text-emerald-400 mt-2">Óptimo</h3>
+                    <span class="text-[11px] text-slate-500 dark:text-gray-400 mt-1 block font-medium font-bold">Google Sheets gspread OK</span>
+                </div>
+
+            </div>
+
+            <!-- FILA DE GRÁFICOS DEL CHATBOT: ORIGEN + CARRERAS MÁS CONSULTADAS (BARRAS) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                
+                <!-- 1. Gráfico Origen de Consultas Chatbot (Dona) -->
+                <div class="lg:col-span-5 bg-white border border-slate-200 shadow-xl dark:bg-[#1e293b] dark:border-slate-800 p-6 rounded-2xl transition-colors duration-300">
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white mb-4">
+                        Origen de Consultas (Botón / Texto / Voz)
+                    </h3>
+                    <div class="relative w-full h-72 flex justify-center items-center">
+                        <canvas id="chartOrigen"></canvas>
+                    </div>
+                </div>
+
+                <!-- 2. Gráfico de Barras: Carreras Más Consultadas en el Chatbot -->
+                <div class="lg:col-span-7 bg-white border border-slate-200 shadow-xl dark:bg-[#1e293b] dark:border-slate-800 p-6 rounded-2xl transition-colors duration-300">
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white mb-4">
+                        Carreras Más Consultadas en el Chatbot
+                    </h3>
+                    <div class="relative w-full h-72 flex justify-center items-center">
+                        <canvas id="chartCarrerasChatbot"></canvas>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- TABLA DE PREGUNTAS FRECUENTES DEL CHATBOT -->
+            <div class="bg-white border border-slate-200 shadow-xl dark:bg-gradient-to-br dark:from-[#1e293b] dark:to-[#0f172a] dark:border-blue-900/40 p-6 rounded-2xl transition-colors duration-300">
+                <h3 class="text-base font-bold text-slate-900 dark:text-white mb-4">
+                    Top Preguntas Frecuentes Detectadas por el Chatbot
+                </h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs text-slate-700 dark:text-gray-300 border-collapse">
+                        <thead class="bg-slate-100 text-cyan-800 dark:bg-slate-900 dark:text-cyan-400 uppercase font-bold">
+                            <tr>
+                                <th class="py-3 px-4 rounded-l-xl">Consulta del Alumno</th>
+                                <th class="py-3 px-4 rounded-r-xl text-right">Frecuencia</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                            {% for item in preguntas_frecuentes %}
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+                                <td class="py-3 px-4 font-semibold text-slate-900 dark:text-white">{{ item.pregunta }}</td>
+                                <td class="py-3 px-4 font-bold text-cyan-600 dark:text-cyan-400 text-right">{{ item.cantidad }} consultas</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="2" class="py-4 text-center text-slate-400 dark:text-gray-500">No hay consultas registradas aún.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
                 </div>
             </div>
-
-            <!-- 2. Gráfico de Publicaciones Más Vistas (Barras) -->
-            <div class="lg:col-span-4 bg-white border border-slate-200 shadow-xl dark:bg-[#1e293b] dark:border-slate-800 p-6 rounded-2xl transition-colors duration-300">
-                <h3 class="text-base font-bold text-slate-900 dark:text-white mb-4">
-                    Anuncios / Publicaciones Más Visitados
-                </h3>
-                <div class="relative w-full h-72 flex justify-center items-center">
-                    <canvas id="chartPublicaciones"></canvas>
-                </div>
-            </div>
-
-            <!-- 3. Gráfico Origen de Consultas Chatbot (Dona) -->
-            <div class="lg:col-span-4 bg-white border border-slate-200 shadow-xl dark:bg-[#1e293b] dark:border-slate-800 p-6 rounded-2xl transition-colors duration-300">
-                <h3 class="text-base font-bold text-slate-900 dark:text-white mb-4">
-                    Origen de Consultas (Botón / Texto / Voz)
-                </h3>
-                <div class="relative w-full h-72 flex justify-center items-center">
-                    <canvas id="chartOrigen"></canvas>
-                </div>
-            </div>
-
         </div>
 
-        <!-- TABLA DE PREGUNTAS FRECUENTES DEL CHATBOT -->
-        <div class="bg-white border border-slate-200 shadow-xl dark:bg-gradient-to-br dark:from-[#1e293b] dark:to-[#0f172a] dark:border-blue-900/40 p-6 rounded-2xl transition-colors duration-300">
-            <h3 class="text-base font-bold text-slate-900 dark:text-white mb-4">
-                Top Preguntas Frecuentes Detectadas por el Chatbot
-            </h3>
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs text-slate-700 dark:text-gray-300 border-collapse">
-                    <thead class="bg-slate-100 text-cyan-800 dark:bg-slate-900 dark:text-cyan-400 uppercase font-bold">
-                        <tr>
-                            <th class="py-3 px-4 rounded-l-xl">Consulta del Alumno</th>
-                            <th class="py-3 px-4 rounded-r-xl text-right">Frecuencia</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
-                        {% for item in preguntas_frecuentes %}
-                        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
-                            <td class="py-3 px-4 font-semibold text-slate-900 dark:text-white">{{ item.pregunta }}</td>
-                            <td class="py-3 px-4 font-bold text-cyan-600 dark:text-cyan-400 text-right">{{ item.cantidad }} consultas</td>
-                        </tr>
-                        {% empty %}
-                        <tr>
-                            <td colspan="2" class="py-4 text-center text-slate-400 dark:text-gray-500">No hay consultas registradas aún.</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+        <!-- SECCIÓN INFERIOR: ESTADÍSTICAS DE LA PÁGINA -->
+        <div class="space-y-6 pt-2">
+            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
+                <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">
+                    🌐 Estadísticas de la Página
+                </h3>
+                <span class="text-xs text-slate-500 dark:text-gray-400">Visitas en carreras y publicaciones</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                
+                <!-- 1. Gráfico de Carreras Más Vistas (Dona) -->
+                <div class="lg:col-span-6 bg-white border border-slate-200 shadow-xl dark:bg-[#1e293b] dark:border-slate-800 p-6 rounded-2xl transition-colors duration-300">
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white mb-4">
+                        Carreras con Más Clics (Vistas)
+                    </h3>
+                    <div class="relative w-full h-72 flex justify-center items-center">
+                        <canvas id="chartCarreras"></canvas>
+                    </div>
+                </div>
+
+                <!-- 2. Gráfico de Publicaciones Más Vistas (Barras) -->
+                <div class="lg:col-span-6 bg-white border border-slate-200 shadow-xl dark:bg-[#1e293b] dark:border-slate-800 p-6 rounded-2xl transition-colors duration-300">
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white mb-4">
+                        Anuncios / Publicaciones Más Visitados
+                    </h3>
+                    <div class="relative w-full h-72 flex justify-center items-center">
+                        <canvas id="chartPublicaciones"></canvas>
+                    </div>
+                </div>
+
             </div>
         </div>
+
     </div>
 
     <!-- ==================== PESTAÑA 2: INCIDENCIAS Y FEEDBACK NEGATIVO ==================== -->
     <div id="tab-incidencias" class="hidden space-y-8">
         
-        <!-- BLOQUE 1: ERRORES Y FALLOS SISTEMA -->
+        <!-- FILA SUPERIOR: 2 KPIs (EXITOSAS vs ERROR) + GRÁFICO DE TORTA -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             
-            <!-- KPI CONSULTAS CON ERROR -->
-            <div class="lg:col-span-4 bg-white border border-rose-200 shadow-xl dark:bg-gradient-to-br dark:from-[#1e293b] dark:to-[#0f172a] dark:border-rose-900/40 p-6 rounded-2xl flex flex-col justify-between">
+            <!-- KPI 1: CONSULTAS EXITOSAS -->
+            <div class="lg:col-span-4 bg-white border border-emerald-200 shadow-xl dark:bg-gradient-to-br dark:from-[#1e293b] dark:to-[#0f172a] dark:border-emerald-900/40 p-6 rounded-2xl flex flex-col justify-between transition-colors duration-300">
+                <div>
+                    <p class="text-xs text-emerald-600 dark:text-emerald-400 uppercase font-semibold">Consultas Exitosas</p>
+                    <h3 class="text-4xl font-black text-emerald-600 dark:text-emerald-400 mt-2">{{ consultas_exitosas }}</h3>
+                    <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">
+                        {{ porcentaje_exitosas }}% del total
+                    </span>
+                </div>
+                <span class="text-[11px] text-slate-500 dark:text-gray-400 mt-4 block">Registros sin fallo (hubo_fallo = NO)</span>
+            </div>
+
+            <!-- KPI 2: CONSULTAS CON ERROR -->
+            <div class="lg:col-span-4 bg-white border border-rose-200 shadow-xl dark:bg-gradient-to-br dark:from-[#1e293b] dark:to-[#0f172a] dark:border-rose-900/40 p-6 rounded-2xl flex flex-col justify-between transition-colors duration-300">
                 <div>
                     <p class="text-xs text-rose-500 dark:text-rose-400 uppercase font-semibold">Consultas Con Error</p>
                     <h3 class="text-4xl font-black text-rose-600 dark:text-rose-400 mt-2">{{ total_fallos }}</h3>
+                    <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300">
+                        {{ porcentaje_fallos }}% del total
+                    </span>
                 </div>
                 <span class="text-[11px] text-slate-500 dark:text-gray-400 mt-4 block">Registros con hubo_fallo = SI</span>
             </div>
 
-            <!-- HISTORIAL COMPLETO DE CONSULTAS CON FALLO -->
-            <div class="lg:col-span-8 bg-white border border-slate-200 shadow-xl dark:bg-[#1e293b] dark:border-slate-800 p-6 rounded-2xl">
-                <h3 class="text-base font-bold text-slate-900 dark:text-white mb-4">Consultas que Registraron Fallo</h3>
-                <div class="space-y-3 max-h-96 overflow-y-auto pr-2">
-                    {% for fallo in consultas_fallos %}
-                    <div class="p-3 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 rounded-xl">
-                        <div class="flex justify-between items-center text-xs mb-1">
-                            <span class="font-bold text-rose-700 dark:text-rose-400">{{ fallo.fecha_hora }}</span>
-                            <span class="px-2 py-0.5 rounded text-[10px] bg-rose-200 dark:bg-rose-900 text-rose-800 dark:text-rose-200 font-bold uppercase">{{ fallo.origen }}</span>
-                        </div>
-                        <p class="text-xs font-semibold text-slate-800 dark:text-gray-200">"{{ fallo.texto_alumno }}"</p>
-                    </div>
-                    {% empty %}
-                    <p class="text-xs text-slate-400 dark:text-gray-500 py-4 text-center">Sin fallos registrados.</p>
-                    {% endfor %}
+            <!-- GRÁFICO DE TORTA: PORCENTAJE EXITOSAS VS CON ERROR -->
+            <div class="lg:col-span-4 bg-white border border-slate-200 shadow-xl dark:bg-[#1e293b] dark:border-slate-800 p-6 rounded-2xl flex flex-col justify-between transition-colors duration-300">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-2">
+                    Distribución de Consultas (%)
+                </h3>
+                <div class="relative w-full h-56 flex justify-center items-center">
+                    <canvas id="chartEstadoConsultas"></canvas>
                 </div>
             </div>
 
         </div>
 
+        <!-- BLOQUE 1: HISTORIAL COMPLETO DE CONSULTAS CON FALLO -->
+        <div class="bg-white border border-slate-200 shadow-xl dark:bg-[#1e293b] dark:border-slate-800 p-6 rounded-2xl">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white mb-4">Consultas que Registraron Fallo</h3>
+            <div class="space-y-3 max-h-96 overflow-y-auto pr-2">
+                {% for fallo in consultas_fallos %}
+                <div class="p-3 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 rounded-xl">
+                    <div class="flex justify-between items-center text-xs mb-1">
+                        <span class="font-bold text-rose-700 dark:text-rose-400">{{ fallo.fecha_hora }}</span>
+                        <span class="px-2 py-0.5 rounded text-[10px] bg-rose-200 dark:bg-rose-900 text-rose-800 dark:text-rose-200 font-bold uppercase">{{ fallo.origen }}</span>
+                    </div>
+                    <p class="text-xs font-semibold text-slate-800 dark:text-gray-200">"{{ fallo.texto_alumno }}"</p>
+                </div>
+                {% empty %}
+                <p class="text-xs text-slate-400 dark:text-gray-500 py-4 text-center">Sin fallos registrados.</p>
+                {% endfor %}
+            </div>
+        </div>
+
         <!-- BLOQUE 2: PROMPTS CON DISLIKE -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             
             <!-- KPI DISLIKES -->
-            <div class="lg:col-span-4 bg-white border border-amber-200 shadow-xl dark:bg-gradient-to-br dark:from-[#1e293b] dark:to-[#0f172a] dark:border-amber-900/40 p-6 rounded-2xl flex flex-col justify-between">
+            <div class="lg:col-span-4 h-fit bg-white border border-amber-200 shadow-xl dark:bg-gradient-to-br dark:from-[#1e293b] dark:to-[#0f172a] dark:border-amber-900/40 p-6 rounded-2xl flex flex-col justify-between transition-colors duration-300">
                 <div>
                     <p class="text-xs text-amber-500 dark:text-amber-400 uppercase font-semibold">Prompts con Dislike</p>
                     <h3 class="text-4xl font-black text-amber-600 dark:text-amber-400 mt-2">{{ total_dislikes }}</h3>
@@ -186,7 +246,7 @@
             <!-- TABLA PROMPTS CON DISLIKE -->
             <div class="lg:col-span-8 bg-white border border-slate-200 shadow-xl dark:bg-[#1e293b] dark:border-slate-800 p-6 rounded-2xl">
                 <h3 class="text-base font-bold text-slate-900 dark:text-white mb-4">Prompts Calificados con Dislike</h3>
-                <div class="overflow-x-auto">
+                <div class="overflow-x-auto max-h-96 overflow-y-auto pr-1">
                     <table class="w-full text-left text-xs text-slate-700 dark:text-gray-300 border-collapse">
                         <thead class="bg-slate-100 text-slate-800 dark:bg-slate-900 dark:text-gray-200 uppercase font-bold">
                             <tr>
@@ -261,7 +321,13 @@
         const origenLabels = JSON.parse('{{ chart_origen_labels|safe }}');
         const origenData = JSON.parse('{{ chart_origen_data|safe }}');
 
-        // 1. Gráfico de Carreras (Dona)
+        const carrerasChatLabels = JSON.parse('{{ chart_carreras_chat_labels|safe }}');
+        const carrerasChatData = JSON.parse('{{ chart_carreras_chat_data|safe }}');
+
+        const estadoLabels = JSON.parse('{{ chart_estado_labels|safe }}');
+        const estadoData = JSON.parse('{{ chart_estado_data|safe }}');
+
+        // 1. Gráfico de Carreras Más Vistas en la Página (Dona)
         const ctxCarreras = document.getElementById('chartCarreras').getContext('2d');
         new Chart(ctxCarreras, {
             type: 'doughnut',
@@ -285,7 +351,7 @@
             }
         });
 
-        // 2. Gráfico de Publicaciones (Barras)
+        // 2. Gráfico de Publicaciones Más Vistas en la Página (Barras)
         const ctxPubs = document.getElementById('chartPublicaciones').getContext('2d');
         new Chart(ctxPubs, {
             type: 'bar',
@@ -309,7 +375,7 @@
             }
         });
 
-        // 3. Gráfico de Origen de Consultas (Dona)
+        // 3. Gráfico de Origen de Consultas del Chatbot (Dona)
         const ctxOrigen = document.getElementById('chartOrigen').getContext('2d');
         new Chart(ctxOrigen, {
             type: 'doughnut',
@@ -328,6 +394,68 @@
                     legend: {
                         position: 'bottom',
                         labels: { color: textColor, font: { size: 11 } }
+                    }
+                }
+            }
+        });
+
+        // 4. Gráfico de Barras: Carreras Más Consultadas en el Chatbot
+        const ctxCarrerasChat = document.getElementById('chartCarrerasChatbot').getContext('2d');
+        new Chart(ctxCarrerasChat, {
+            type: 'bar',
+            data: {
+                labels: carrerasChatLabels,
+                datasets: [{
+                    label: 'Consultas en el Bot',
+                    data: carrerasChatData,
+                    backgroundColor: '#06b6d4',
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { ticks: { color: textColor, font: { size: 10 } }, grid: { display: false } },
+                    y: { ticks: { color: textColor }, grid: { color: gridColor } }
+                }
+            }
+        });
+
+        // 5. Gráfico de Torta: Consultas Exitosas vs Con Error (con porcentaje)
+        const ctxEstado = document.getElementById('chartEstadoConsultas').getContext('2d');
+        new Chart(ctxEstado, {
+            type: 'pie',
+            data: {
+                labels: [
+                    `Exitosas ({{ porcentaje_exitosas }}%)`,
+                    `Con Error ({{ porcentaje_fallos }}%)`
+                ],
+                datasets: [{
+                    data: estadoData,
+                    backgroundColor: ['#10b981', '#f43f5e'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { color: textColor, font: { size: 11, weight: 'bold' } }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const dataset = context.dataset.data;
+                                const total = dataset.reduce((acc, val) => acc + val, 0);
+                                const valor = context.parsed;
+                                const pct = total > 0 ? ((valor / total) * 100).toFixed(1) : 0;
+                                return ` ${estadoLabels[context.dataIndex]}: ${valor} (${pct}%)`;
+                            }
+                        }
                     }
                 }
             }

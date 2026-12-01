@@ -1,7 +1,9 @@
 import datetime
 import json
 import os
+import re
 import tempfile
+import unicodedata
 
 import gspread
 import pandas as pd
@@ -40,64 +42,162 @@ def es_admin(user):
 
 
 # -------------------------------------------------------------------
-# FUNCIÓN AUXILIAR DE CATEGORIZACIÓN SEMÁNTICA PARA EL CHATBOT
+# FUNCIONES AUXILIARES DE CATEGORIZACIÓN Y NORMALIZACIÓN DEL CHATBOT
 # -------------------------------------------------------------------
-def categorizar_consulta(pregunta_texto, nodo_detectado='', mapa_menu=None):
-    """Agrupa intenciones semánticas y traduce IDs del árbol a sus títulos reales."""
+def quitar_tildes(texto):
+    """Convierte a minúsculas y elimina tildes/diacríticos para comparaciones robustas."""
+    texto_norm = unicodedata.normalize('NFD', str(texto or '').lower())
+    return ''.join(c for c in texto_norm if unicodedata.category(c) != 'Mn').strip()
+
+
+def limpiar_nombre_carrera(nombre_raw):
+    """Normaliza el nombre de cualquier carrera dejando una denominación corta y limpia."""
+    nombre = str(nombre_raw or '').strip()
+    if not nombre:
+        return ''
+
+    # Quita prefijos largos comunes en títulos y planes de estudio
+    nombre = re.sub(
+        r'^(?:t[eé]cnicatura|t[eé]cnico|profesorado|licenciatura|tec\.?)\s+'
+        r'(?:superior\s+)?(?:en|de|del|de\s+la|de\s+los|de\s+las)\s+',
+        '',
+        nombre,
+        flags=re.IGNORECASE,
+    ).strip()
+
+    nombre_sin_tildes = quitar_tildes(nombre)
+
+    # Unificaciones explícitas para evitar barras o filas duplicadas
+    if any(k in nombre_sin_tildes for k in ['ciencia de datos', 'inteligencia artificial']):
+        return 'Ciencia de Datos e IA'
+    if 'enfermer' in nombre_sin_tildes:
+        return 'Enfermería'
+    if any(k in nombre_sin_tildes for k in ['higiene y seguridad', 'seguridad e higiene']):
+        return 'Higiene y Seguridad'
+    if any(k in nombre_sin_tildes for k in ['desarrollo de software', 'analisis de sistemas']):
+        return 'Desarrollo de Software'
+    if 'acompanamiento terap' in nombre_sin_tildes:
+        return 'Acompañamiento Terapéutico'
+    if any(k in nombre_sin_tildes for k in ['agente sanitario', 'promotor de la salud', 'promotores de salud']):
+        return 'Agente Sanitario'
+    if any(k in nombre_sin_tildes for k in ['laboratorio', 'analisis clinico']):
+        return 'Laboratorio Clínico'
+    if 'estadistica de la salud' in nombre_sin_tildes:
+        return 'Estadística de la Salud'
+    if 'tecnologia de los alimentos' in nombre_sin_tildes:
+        return 'Tecnología de los Alimentos'
+    if 'turismo' in nombre_sin_tildes:
+        return 'Turismo'
+    if 'administraci' in nombre_sin_tildes:
+        return 'Administración'
+
+    palabras = nombre.split()
+    if not palabras:
+        return ''
+    if palabras[0].lower() not in {'ia', 'tic', 'ti', 'rrhh'}:
+        palabras[0] = palabras[0].capitalize()
+    return ' '.join(palabras)
+
+
+def clasificar_carrera_chatbot(pregunta_texto, nodo_detectado='', carreras_bd=None):
+    """Devuelve el nombre normalizado de la carrera consultada; si no es una carrera, retorna None."""
+    if carreras_bd is None:
+        carreras_bd = []
+
+    combinado = quitar_tildes(f"{pregunta_texto or ''} {nodo_detectado or ''}")
+
+    # 1. Reglas directas y normalizadas
+    reglas_carreras = [
+        (['enfermer'], 'Enfermería'),
+        (['ciencia de datos', 'inteligencia artificial', 'datos'], 'Ciencia de Datos e IA'),
+        (['higiene y seguridad', 'seguridad e higiene', 'higiene', 'seguridad'], 'Higiene y Seguridad'),
+        (['desarrollo de software', 'software', 'programac', 'sistemas'], 'Desarrollo de Software'),
+        (['acompanamiento terap', 'terapeut'], 'Acompañamiento Terapéutico'),
+        (['agente sanitari', 'promotor'], 'Agente Sanitario'),
+        (['laboratorio', 'analisis clinico'], 'Laboratorio Clínico'),
+        (['estadistica de la salud', 'estadistica'], 'Estadística de la Salud'),
+        (['alimentos'], 'Tecnología de los Alimentos'),
+        (['indumentaria', 'moda'], 'Diseño de Indumentaria'),
+        (['energias renovables'], 'Gestión de Energías Renovables'),
+        (['turismo'], 'Turismo'),
+        (['administracion', 'contabl'], 'Administración'),
+    ]
+    for claves, etiqueta_normalizada in reglas_carreras:
+        if any(k in combinado for k in claves):
+            return etiqueta_normalizada
+
+    # 2. Respaldo contra carreras cargadas en BD por coincidencia completa del nombre limpio
+    for carrera in carreras_bd:
+        nombre_limpio = limpiar_nombre_carrera(carrera.nombre)
+        if nombre_limpio and quitar_tildes(nombre_limpio) in combinado:
+            return nombre_limpio
+
+    return None
+
+
+def categorizar_consulta(pregunta_texto, nodo_detectado='', mapa_menu=None, carreras_bd=None):
+    """Agrupa intenciones semánticas, traduce IDs del árbol y usa solo las áreas reales de BD."""
     if mapa_menu is None:
         mapa_menu = {}
+    if carreras_bd is None:
+        carreras_bd = []
 
-    texto = str(pregunta_texto).strip()
-    nodo = str(nodo_detectado).strip()
+    texto = str(pregunta_texto or '').strip()
+    nodo = str(nodo_detectado or '').strip()
 
     if nodo in mapa_menu:
         return mapa_menu[nodo]
     if texto in mapa_menu:
         return mapa_menu[texto]
 
-    texto_lower = texto.lower()
+    texto_norm = quitar_tildes(texto)
 
+    # 1. Áreas reales cargadas en la base de datos (sin inventar áreas inexistentes)
+    areas_reales = []
+    for carrera in carreras_bd:
+        area_limpia = str(getattr(carrera, 'area', '') or '').strip()
+        if area_limpia and quitar_tildes(area_limpia) not in {'general', 'sin area'}:
+            if area_limpia not in areas_reales:
+                areas_reales.append(area_limpia)
+
+    for area_nombre in areas_reales:
+        area_norm = quitar_tildes(area_nombre)
+        if area_norm in texto_norm:
+            return f'¿Qué carreras de {area_nombre} se ofrecen?'
+        if 'salud' in area_norm and any(
+            k in texto_norm for k in ['salud', 'enfermer', 'agente sanitari', 'terapeuti', 'laboratorio', 'estadistica']
+        ):
+            return f'¿Qué carreras de {area_nombre} se ofrecen?'
+        if ('tecnolog' in area_norm or 'informat' in area_norm) and any(
+            k in texto_norm for k in ['tecnologia', 'ciencia de datos', 'ia', 'inteligencia artificial', 'software', 'programac', 'sistemas']
+        ):
+            return f'¿Qué carreras de {area_nombre} se ofrecen?'
+
+    # 2. Intenciones generales / trámites
     if any(
-        k in texto_lower
-        for k in ['salud', 'enfermer', 'agente sanitari', 'terapeuti']
-    ):
-        return '¿Qué carreras de la salud se ofrecen?'
-    elif any(
-        k in texto_lower
-        for k in [
-            'tecnologia',
-            'ciencia de datos',
-            'ia',
-            'software',
-            'programac',
-        ]
-    ):
-        return '¿Qué carreras de tecnología se ofrecen?'
-    elif any(
-        k in texto_lower
-        for k in [
-            'preinscrip',
-            'inscrib',
-            'nexo',
-            'ingreso',
-            'requisito',
-            'inscri',
-        ]
+        k in texto_norm
+        for k in ['preinscrip', 'inscrib', 'nexo', 'ingreso', 'requisito', 'inscri']
     ):
         return '¿Cómo me inscribo y cuáles son los requisitos?'
-    elif any(
-        k in texto_lower for k in ['nota', 'certificado', 'tramite', 'modelo', 'pedir']
+    if any(
+        k in texto_norm for k in ['nota', 'certificado', 'tramite', 'modelo', 'pedir']
     ):
         return '¿Cómo solicito un certificado o modelo de nota?'
-    elif any(
-        k in texto_lower
+    if any(
+        k in texto_norm
         for k in ['pasantia', 'practica', 'profesionaliz', 'diferencia']
     ):
         return '¿Información sobre prácticas profesionalizantes y pasantías?'
-    elif any(k in texto_lower for k in ['beca', 'progresar', 'ayuda']):
+    if any(k in texto_norm for k in ['beca', 'progresar', 'ayuda']):
         return '¿Qué becas están disponibles?'
-    else:
-        return pregunta_texto
+
+    # 3. Si es una mención directa a una carrera con prefijo largo (ej. "Tec. Sup. en..."), normalizarla
+    if re.match(r'^(?:t[eé]c\.?|t[eé]cnicatura|t[eé]cnico)\b', texto, flags=re.IGNORECASE):
+        nombre_corto = limpiar_nombre_carrera(texto)
+        if nombre_corto:
+            return nombre_corto
+
+    return texto
 
 
 # -------------------------------------------------------------------
@@ -468,6 +568,7 @@ def estadisticas_view(request):
     """Vista del Analista de Datos conectada a la hoja de cálculo privada vía gspread."""
 
     carreras_qs = Carrera.objects.all().order_by('-vistas')
+    carreras_bd = list(carreras_qs)
     carreras_labels = (
         [f"{c.nombre} ({c.vistas})" for c in carreras_qs[:5]]
         if carreras_qs.exists()
@@ -535,7 +636,8 @@ def estadisticas_view(request):
                 lambda row: categorizar_consulta(
                     row.get('texto_alumno', ''),
                     row.get('nodo_detectado', ''),
-                    mapa_menu
+                    mapa_menu,
+                    carreras_bd
                 ),
                 axis=1
             )
@@ -548,11 +650,45 @@ def estadisticas_view(request):
             )
             top_df.columns = ['pregunta', 'cantidad']
             preguntas_frecuentes = top_df.to_dict(orient='records')
+
+            df['carrera_consultada'] = df.apply(
+                lambda row: clasificar_carrera_chatbot(
+                    row.get('texto_alumno', ''),
+                    row.get('nodo_detectado', ''),
+                    carreras_bd
+                ),
+                axis=1
+            )
+            carreras_chat_df = (
+                df['carrera_consultada']
+                .dropna()
+                .value_counts()
+                .head(6)
+                .reset_index()
+            )
+            carreras_chat_df.columns = ['carrera', 'cantidad']
+            carreras_chat_labels = carreras_chat_df['carrera'].tolist()
+            carreras_chat_data = carreras_chat_df['cantidad'].tolist()
         else:
             preguntas_frecuentes = []
+            carreras_chat_labels = []
+            carreras_chat_data = []
 
         df_fallos = df[df['hubo_fallo'].astype(str).str.upper() == 'SI'] if 'hubo_fallo' in df.columns else pd.DataFrame()
         total_fallos = len(df_fallos)
+        consultas_exitosas = max(total_consultas_chat - total_fallos, 0)
+
+        porcentaje_exitosas = (
+            round((consultas_exitosas / total_consultas_chat) * 100, 1)
+            if total_consultas_chat > 0
+            else 0
+        )
+        porcentaje_fallos = (
+            round((total_fallos / total_consultas_chat) * 100, 1)
+            if total_consultas_chat > 0
+            else 0
+        )
+
         consultas_fallos = []
         if not df_fallos.empty:
             for _, r in df_fallos.iloc[::-1].iterrows():
@@ -582,11 +718,19 @@ def estadisticas_view(request):
         porcentaje_ia = 0
         origen_labels = ['BOTON', 'TEXTO', 'VOZ']
         origen_data = [0, 0, 0]
+        carreras_chat_labels = []
+        carreras_chat_data = []
         preguntas_frecuentes = []
         total_fallos = 0
+        consultas_exitosas = 0
+        porcentaje_exitosas = 0
+        porcentaje_fallos = 0
         consultas_fallos = []
         total_dislikes = 0
         prompts_dislike = []
+
+    estado_labels = ['Consultas Exitosas', 'Consultas con Error']
+    estado_data = [consultas_exitosas, total_fallos]
 
     context = {
         'chart_carreras_labels': json.dumps(carreras_labels),
@@ -599,8 +743,15 @@ def estadisticas_view(request):
         'porcentaje_ia': porcentaje_ia,
         'chart_origen_labels': json.dumps(origen_labels),
         'chart_origen_data': json.dumps(origen_data),
+        'chart_carreras_chat_labels': json.dumps(carreras_chat_labels),
+        'chart_carreras_chat_data': json.dumps(carreras_chat_data),
         'preguntas_frecuentes': preguntas_frecuentes,
         'total_fallos': total_fallos,
+        'consultas_exitosas': consultas_exitosas,
+        'porcentaje_exitosas': porcentaje_exitosas,
+        'porcentaje_fallos': porcentaje_fallos,
+        'chart_estado_labels': json.dumps(estado_labels),
+        'chart_estado_data': json.dumps(estado_data),
         'consultas_fallos': consultas_fallos,
         'total_dislikes': total_dislikes,
         'prompts_dislike': prompts_dislike,
